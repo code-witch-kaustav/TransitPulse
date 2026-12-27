@@ -1,0 +1,11 @@
+bus_id,operator_id,registration_ref,bus_name,bus_type,layout_template,total_seats,has_upper_deck,amenities,is_active
+BUS-001,OP-BEX,WB-01-BE-1001,Bengal Express Volvo AC,AC_SEATER_2X2,SEATER_2X2,32,false,"[""Wi-Fi"", ""Charging"", ""Water"", ""GPS""]",true
+BUS-002,OP-CQC,WB-01-CQ-2002,Coastal Queen Executive,AC_SEATER_2X1,SEATER_2X1,24,false,"[""Wi-Fi"", ""Charging"", ""Water"", ""Blanket"", ""GPS""]",true
+BUS-003,OP-GLB,WB-01-GL-3003,GreenLine Dual-Deck Sleeper,AC_SLEEPER,SLEEPER_DUAL_DECK,30,true,"[""Wi-Fi"", ""Charging"", ""Blanket"", ""Pillow"", ""Reading Light"", ""GPS""]",true
+BUS-004,OP-CQC,WB-01-CQ-2004,Coastal Breeze Semi-Sleeper,AC_SEMI_SLEEPER,SEMI_SLEEPER_DUAL_DECK,36,true,"[""Charging"", ""Water"", ""Blanket"", ""GPS""]",true
+BUS-005,OP-NSB,WB-73-NS-5001,NorthStar Night Cruiser,AC_SLEEPER,SLEEPER_DUAL_DECK,30,true,"[""Wi-Fi"", ""Charging"", ""Blanket"", ""Water"", ""GPS""]",true
+BUS-006,OP-GLB,WB-01-GL-3006,GreenLine Multi-Axle,VOLVO_MULTI_AXLE_SEMI_SLEEPER,SEMI_SLEEPER_DUAL_DECK,36,true,"[""Wi-Fi"", ""Charging"", ""Water"", ""Blanket"", ""GPS""]",true
+BUS-007,OP-RVC,WB-39-RV-4001,Rarh Highway Express,AC_SEATER_2X2,SEATER_2X2,32,false,"[""Charging"", ""Water"", ""GPS""]",true
+BUS-008,OP-RVC,WB-39-RV-4002,Rarh Business 2+1,AC_SEATER_2X1,SEATER_2X1,24,false,"[""Wi-Fi"", ""Charging"", ""Water"", ""GPS""]",true
+BUS-009,OP-BEX,WB-01-BE-1009,Bengal Express Non-AC,NON_AC_SEATER_2X2,SEATER_2X2,32,false,"[""GPS"", ""Reading Light""]",true
+BUS-010,OP-NSB,WB-73-NS-5010,NorthStar Intercity 2+1,AC_SEATER_2X1,SEATER_2X1,24,false,"[""Charging"", ""Water"", ""GPS""]",true

@@ -1,0 +1,6 @@
+operator_id,operator_code,operator_name,contact_email,contact_phone,rating,is_active
+OP-BEX,BEX,Bengal Express Travels,ops@bengalexpress.example,+91-33-4001-1001,4.6,true
+OP-CQC,CQC,Coastal Queen Coaches,desk@coastalqueen.example,+91-33-4001-1002,4.5,true
+OP-GLB,GLB,GreenLine Bengal,care@greenlinebengal.example,+91-33-4001-1003,4.7,true
+OP-RVC,RVC,Rarh Valley Coaches,support@rarhvalley.example,+91-343-254-1004,4.3,true
+OP-NSB,NSB,NorthStar Bengal Lines,bookings@northstarbengal.example,+91-353-243-1005,4.4,true

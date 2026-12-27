@@ -1,0 +1,13 @@
+city_id,city_name,state,is_hub
+CTY-KOL,Kolkata,West Bengal,true
+CTY-DIG,Digha,West Bengal,false
+CTY-SLG,Siliguri,West Bengal,true
+CTY-DGP,Durgapur,West Bengal,true
+CTY-ASN,Asansol,West Bengal,false
+CTY-BDN,Bardhaman,West Bengal,false
+CTY-BHP,Berhampore,West Bengal,false
+CTY-MLD,Malda,West Bengal,false
+CTY-KRN,Krishnanagar,West Bengal,false
+CTY-BNK,Bankura,West Bengal,false
+CTY-HLD,Haldia,West Bengal,false
+CTY-HWH,Howrah,West Bengal,false

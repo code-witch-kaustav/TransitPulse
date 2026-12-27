@@ -1,0 +1,25 @@
+stop_id,city_id,stop_name,landmark,stop_type,latitude,longitude,is_active
+STP-KOL-ESP,CTY-KOL,Esplanade Bus Terminus,Near Dharmatala,BOTH,22.564518,88.351639,true
+STP-KOL-KRN,CTY-KOL,Karunamoyee Bus Stand,Salt Lake Sector II,BOTH,22.586722,88.421114,true
+STP-KOL-BAB,CTY-KOL,Babughat Stand,Strand Road,BOARDING,22.566510,88.342240,true
+STP-DIG-NEW,CTY-DIG,New Digha Bus Stand,Near Sea Beach Road,BOTH,21.622600,87.506300,true
+STP-DIG-OLD,CTY-DIG,Old Digha Terminus,Fore Shore Road,BOTH,21.626900,87.523600,true
+STP-SLG-TNB,CTY-SLG,Tenzing Norgay Bus Terminus,Hill Cart Road,BOTH,26.716500,88.425800,true
+STP-SLG-JNC,CTY-SLG,Junction More,Siliguri Junction,BOTH,26.727100,88.431700,true
+STP-DGP-CCT,CTY-DGP,City Centre Bus Terminus,NH-19 Durgapur,BOTH,23.539600,87.291200,true
+STP-DGP-BEN,CTY-DGP,Benachity More,Durgapur Market,BOTH,23.553100,87.274000,true
+STP-ASN-BUS,CTY-ASN,Asansol Bus Stand,GT Road Central,BOTH,23.685000,86.976000,true
+STP-ASN-CTY,CTY-ASN,Chellydanga Crossing,Asansol Bypass,BOTH,23.691500,86.952200,true
+STP-BDN-ULH,CTY-BDN,Ullas More Terminus,NH-19 Bardhaman,BOTH,23.232400,87.861500,true
+STP-BDN-NWB,CTY-BDN,Nawabhat Stand,Suri Road Crossing,BOTH,23.255500,87.844400,true
+STP-BHP-MHR,CTY-BHP,Mohana Bus Terminus,NH-12 Berhampore,BOTH,24.104800,88.251200,true
+STP-BHP-KNP,CTY-BHP,Khagra More,Square Field Road,BOTH,24.098100,88.260300,true
+STP-MLD-RTH,CTY-MLD,Rathbari More,English Bazar,BOTH,25.008200,88.141100,true
+STP-MLD-GVR,CTY-MLD,Gour Kanya Stand,NH-12 Malda,BOTH,24.996400,88.149000,true
+STP-KRN-BUS,CTY-KRN,Krishnanagar Bus Stand,Near Station Road,BOTH,23.401300,88.496000,true
+STP-KRN-PST,CTY-KRN,Post Office More,NH-12 Crossing,BOTH,23.406100,88.500800,true
+STP-BNK-GBS,CTY-BNK,Gobindanagar Bus Stand,Bankura Main,BOTH,23.231300,87.078400,true
+STP-BNK-OVR,CTY-BNK,Bankura Overbridge More,Bishnupur Road,BOTH,23.229000,87.065200,true
+STP-HLD-CTY,CTY-HLD,Haldia City Centre,Township Road,BOTH,22.066700,88.069800,true
+STP-HLD-RNC,CTY-HLD,Ranichak More,NH-116 Haldia,BOTH,22.083000,88.106000,true
+STP-HWH-SBR,CTY-HWH,Santragachi Bus Hub,Kona Expressway,BOTH,22.583900,88.284200,true
