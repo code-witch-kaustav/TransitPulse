@@ -1,0 +1,33 @@
+[project]
+name = "bus-booking-fastapi"
+version = "0.1.0"
+description = "Authoritative FastAPI backend for the Bus Booking Platform and BusPay Simulator"
+requires-python = ">=3.12,<3.14"
+
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.32,<1",
+    "pydantic>=2.9,<3",
+    "pydantic-settings>=2.6,<3",
+    "email-validator>=2.2,<3",
+    "sqlalchemy>=2.0.35,<3",
+    "psycopg[binary]>=3.2,<4",
+    "python-dotenv>=1.0,<2",
+    "bcrypt>=4.2,<5",
+    "pyjwt>=2.9,<3",
+    "reportlab>=4.2,<5",
+    "qrcode[pil]>=8.0,<9",
+    "pillow>=11.0,<12",
+    "httpx>=0.27,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9",
+    "pytest-asyncio>=0.24,<1",
+    "ruff>=0.8,<1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
