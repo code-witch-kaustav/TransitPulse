@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* Design tokens derived directly from Stitch DESIGN.md (BusPay operational shell) */
+@theme {
+  --color-primary: #00355f;
+  --color-primary-container: #0f4c81;
+  --color-sidebar: #0d1c2e;
+  --color-sidebar-active: #1d2b3d;
+  --color-sidebar-muted: #9eacc3;
+  --color-success: #006c53;
+  --color-success-container: #d1fae5;
+  --color-warning: #b45309;
+  --color-warning-container: #fef3c7;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-surface: #f8f9ff;
+  --font-display: "Wix Madefor Display", system-ui, sans-serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-surface);
+  color: #0d1c2e;
+}
+.tabular-nums { font-variant-numeric: tabular-nums; }
