@@ -1,4 +1,25 @@
-# Bus Booking Platform — YatraBus, BusPay, AI Assistant & End-to-End Data Engineering
+<div align="center">
+  <h1>TransitPulse — Bus Booking Platform &amp; Data Engineering</h1>
+  <img src="assets/TransitPulse_Banner.svg" alt="TransitPulse banner" width="100%">
+  <br>
+  <p>
+    <strong>Integrated West Bengal bus booking platform with BusPay test payment simulator, LangGraph AI assistant, and end-to-end Neon → Databricks → dbt → Dagster analytics.</strong>
+  </p>
+</div>
+
+## Architecture
+
+<p align="center">
+  <img src="assets/TransitPulse_Architecture.svg" alt="TransitPulse end-to-end architecture" width="100%">
+</p>
+
+## Dagster Asset Lineage
+
+<p align="center">
+  <img src="assets/Dagster.svg" alt="TransitPulse Dagster asset lineage graph" width="100%">
+</p>
+
+Dagster orchestrates `neon_source_registry → raw_volume_landing_batch` (Databricks Spark JDBC Job `469073717095438`) → `landing_files/*` (22 logical Volume source specs) → `bus_bronze_assets` (physical Delta `read_files()`) → `bus_quarantine_assets` / `bus_silver_assets` → `bus_snapshot_assets` → `bus_gold_assets`.
 
 An integrated multi-operator West Bengal bus reservation platform (Kolkata primary hub) featuring:
 - **YatraBus Passenger UI** (`UI/Bus-Booking-UI`) — React + TypeScript + Vite + Tailwind CSS v4 (designed with Stitch `DESIGN.md` tokens)

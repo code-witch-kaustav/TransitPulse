@@ -29,7 +29,16 @@
 - [x] **Phase 10 — End-to-end documentation, secret audit, local git commits**
 
 ## Remaining Manual Cloud Steps
-1. **GitHub remote push (`code-witch-kaustav`):** GitHub MCP is currently bound to `kaustavforge` (and the `gh` CLI shim errored on `Get-FileHash`). Create an empty repo under `https://github.com/code-witch-kaustav` (or switch the GitHub MCP account to `code-witch-kaustav`) and push local `main`.
-2. **Databricks Free Edition execution:** Create secret scope `bus_booking` with read-only Neon role `bus_jdbc_reader`, run `01_create_catalog_and_schemas.ipynb`, test a `LIMIT 1` JDBC read, run `02_extract_neon_to_volume_incremental.ipynb`, then run `dbt build` and `dbt snapshot` against the live warehouse.
-3. **Groq API key (optional):** Add `GROQ_API_KEY` to root `.env` to enable live LLM phrasing in `Agentic-AI`.
-4. **Rotate shared Databricks PAT:** Rotate the token pasted in chat after completing setup.
+- *(None required for core demo!)* Optional: rotate the Databricks PAT and Groq key pasted in chat and update local untracked `.env`.
+
+## Live Cloud Verification Results (2026-12-27)
+- **GitHub (`code-witch-kaustav/TransitPulse`):** Pushed via SSH (`git@github-witch:code-witch-kaustav/TransitPulse.git`).
+- **Databricks Spark JDBC (`bus_booking_neon_to_volume_extract`, Job `469073717095438`):** Run `909128274463888` `TERMINATED / SUCCESS` (225s) writing entity/date CSVs + `_checkpoints/` into `/Volumes/bus_booking/raw/landing_files/`.
+- **dbt live against `bus_booking` (0 warnings, 0 errors after adding header-only CSV for empty `trip_event_history`):**
+  - `bus_booking.bronze`: 22 physical Delta tables, 0 views (`44/44` audit-column tests PASS).
+  - `bus_booking.quarantine`: 3 physical tables, 0 views (0 rejected rows).
+  - `bus_booking.silver`: 20 incremental MERGE tables + 3 SCD2 snapshots (`PASS=47`, snapshots `PASS=3`).
+  - `bus_booking.gold`: 25 physical tables (6 dims, 8 facts, 1 OBT = 3 rows, 9 aggregates + `surrogate_key_registry`, `PASS=39`).
+  - **`bus_booking.gold.fact_booking_status_history`** (`BK-20261227-QCLPBF`) verified live: `NULL → PENDING_PAYMENT → CONFIRMED → PARTIALLY_CANCELLED → CANCELLED → CONFIRMED` (`ingestion_seq` 1..5, `is_reactivation_event=true` on #5).
+- **Dagster (`bus_dagster.definitions`):** 96 asset keys, 81 checks, 2 jobs, 1 schedule (`02:00 IST`, `STOPPED`). Unbroken lineage verified: `neon_source_registry → raw_volume_landing_batch → landing_files/* → bronze/br_*`.
+- **Visual Assets (`assets/`):** Native SVG `TransitPulse_Banner.svg`, `TransitPulse_Architecture.svg`, and `Dagster.svg` embedded in `README.md`.

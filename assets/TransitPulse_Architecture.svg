@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-label="TransitPulse end-to-end architecture diagram">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F4C81"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#006C53"/>
+    </marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5B21B6"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="540" rx="16" fill="#F8F9FF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="36" y="42" fill="#00355F" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800">TransitPulse — End-to-End Platform Architecture</text>
+  <text x="36" y="64" fill="#42474F" font-family="Segoe UI, Arial, sans-serif" font-size="13">Operational Source of Truth (Neon) + File-Based Databricks Spark JDBC + dbt Medallion + Dagster Orchestration</text>
+
+  <!-- Band 1: Operational Plane -->
+  <rect x="28" y="84" width="1144" height="196" rx="12" fill="#EFF4FF" stroke="#C2C7D1"/>
+  <text x="44" y="106" fill="#00355F" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1">OPERATIONAL PLANE (REAL-TIME BOOKING, SIMULATOR &amp; AI)</text>
+
+  <!-- Passenger UI -->
+  <rect x="48" y="124" width="205" height="64" rx="10" fill="#FFFFFF" stroke="#00355F" stroke-width="2"/>
+  <text x="150" y="149" text-anchor="middle" fill="#00355F" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">YatraBus Passenger UI</text>
+  <text x="150" y="169" text-anchor="middle" fill="#42474F" font-family="Consolas, monospace" font-size="11">React + TS + Vite :5173</text>
+
+  <!-- BusPay UI -->
+  <rect x="48" y="200" width="205" height="64" rx="10" fill="#0D1C2E" stroke="#0D1C2E" stroke-width="2"/>
+  <text x="150" y="225" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">BusPay Merchant UI</text>
+  <text x="150" y="245" text-anchor="middle" fill="#FEF3C7" font-family="Consolas, monospace" font-size="11">TEST SIMULATOR :5174</text>
+
+  <!-- Agentic-AI -->
+  <rect x="308" y="124" width="215" height="64" rx="10" fill="#FFFFFF" stroke="#006C53" stroke-width="2"/>
+  <text x="415" y="149" text-anchor="middle" fill="#006C53" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Agentic-AI Assistant</text>
+  <text x="415" y="169" text-anchor="middle" fill="#42474F" font-family="Consolas, monospace" font-size="11">LangGraph + Groq :8001</text>
+
+  <!-- FastAPI -->
+  <rect x="580" y="140" width="250" height="104" rx="12" fill="#00355F"/>
+  <text x="705" y="168" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">FastAPI Backend :8000</text>
+  <text x="705" y="190" text-anchor="middle" fill="#EAF1FF" font-family="Segoe UI, Arial, sans-serif" font-size="11">Auth • RBAC • Seat Locks • Holds</text>
+  <text x="705" y="208" text-anchor="middle" fill="#EAF1FF" font-family="Segoe UI, Arial, sans-serif" font-size="11">PDF / PNG / ZIP Tickets • QR HMAC</text>
+  <text x="705" y="226" text-anchor="middle" fill="#7CD8B8" font-family="Segoe UI, Arial, sans-serif" font-size="11">BusPay Sim • Provisional Policy</text>
+
+  <!-- Neon DB -->
+  <rect x="895" y="138" width="255" height="108" rx="12" fill="#FFFFFF" stroke="#006C53" stroke-width="2.5"/>
+  <text x="1022" y="166" text-anchor="middle" fill="#006C53" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">Neon PostgreSQL 17</text>
+  <text x="1022" y="186" text-anchor="middle" fill="#0D1C2E" font-family="Consolas, monospace" font-size="12" font-weight="700">bus_booking_db.raw</text>
+  <text x="1022" y="207" text-anchor="middle" fill="#42474F" font-family="Segoe UI, Arial, sans-serif" font-size="11">Current-State + 6 Append-Only</text>
+  <text x="1022" y="224" text-anchor="middle" fill="#42474F" font-family="Segoe UI, Arial, sans-serif" font-size="11">History Tables + ingestion_seq</text>
+
+  <!-- Operational Arrows -->
+  <line x1="253" y1="156" x2="306" y2="156" stroke="#006C53" stroke-width="2" marker-end="url(#arrGreen)"/>
+  <line x1="523" y1="156" x2="578" y2="174" stroke="#006C53" stroke-width="2" marker-end="url(#arrGreen)"/>
+  <line x1="253" y1="232" x2="578" y2="210" stroke="#0F4C81" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="830" y1="192" x2="893" y2="192" stroke="#006C53" stroke-width="2.5" marker-end="url(#arrGreen)"/>
+
+  <!-- Band 2: Data Engineering Plane -->
+  <rect x="28" y="302" width="1144" height="208" rx="12" fill="#FFFFFF" stroke="#C2C7D1"/>
+  <text x="44" y="324" fill="#00355F" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1">ANALYTICAL LAKEHOUSE PLANE (DATABRICKS UNITY CATALOG: bus_booking)</text>
+
+  <!-- Neon -> Spark JDBC arrow -->
+  <line x1="1022" y1="246" x2="1022" y2="282" stroke="#0F4C81" stroke-width="2.2"/>
+  <line x1="1022" y1="282" x2="145" y2="282" stroke="#0F4C81" stroke-width="2.2"/>
+  <line x1="145" y1="282" x2="145" y2="342" stroke="#0F4C81" stroke-width="2.2" marker-end="url(#arr)"/>
+  <rect x="445" y="271" width="320" height="22" rx="11" fill="#00355F"/>
+  <text x="605" y="286" text-anchor="middle" fill="#FFFFFF" font-family="Consolas, monospace" font-size="10.5">Read-Only Spark JDBC (bus_jdbc_reader • Secrets)</text>
+
+  <!-- Lakehouse boxes -->
+  <rect x="48" y="344" width="194" height="82" rx="10" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8"/>
+  <text x="145" y="370" text-anchor="middle" fill="#78350F" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Raw Volume</text>
+  <text x="145" y="389" text-anchor="middle" fill="#78350F" font-family="Consolas, monospace" font-size="10">raw.landing_files</text>
+  <text x="145" y="407" text-anchor="middle" fill="#78350F" font-family="Segoe UI, Arial, sans-serif" font-size="10">entity/YYYY-MM-DD/*.csv</text>
+
+  <rect x="272" y="344" width="194" height="82" rx="10" fill="#FFEDE6" stroke="#7A3000" stroke-width="1.8"/>
+  <text x="369" y="370" text-anchor="middle" fill="#7A3000" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">dbt Bronze (Delta)</text>
+  <text x="369" y="389" text-anchor="middle" fill="#7A3000" font-family="Consolas, monospace" font-size="10">bus_booking.bronze</text>
+  <text x="369" y="407" text-anchor="middle" fill="#7A3000" font-family="Segoe UI, Arial, sans-serif" font-size="10">read_files() + audit cols</text>
+
+  <rect x="496" y="344" width="194" height="82" rx="10" fill="#FFDAD6" stroke="#BA1A1A" stroke-width="1.8"/>
+  <text x="593" y="370" text-anchor="middle" fill="#93000A" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Quarantine</text>
+  <text x="593" y="389" text-anchor="middle" fill="#93000A" font-family="Consolas, monospace" font-size="10">bus_booking.quarantine</text>
+  <text x="593" y="407" text-anchor="middle" fill="#93000A" font-family="Segoe UI, Arial, sans-serif" font-size="10">Invalid / conflicting rows</text>
+
+  <rect x="720" y="344" width="204" height="82" rx="10" fill="#EFF4FF" stroke="#0F4C81" stroke-width="1.8"/>
+  <text x="822" y="370" text-anchor="middle" fill="#00355F" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Silver + Snapshots</text>
+  <text x="822" y="389" text-anchor="middle" fill="#00355F" font-family="Consolas, monospace" font-size="10">bus_booking.silver</text>
+  <text x="822" y="407" text-anchor="middle" fill="#00355F" font-family="Segoe UI, Arial, sans-serif" font-size="10">MERGE + SCD2 + Events</text>
+
+  <rect x="954" y="344" width="196" height="82" rx="10" fill="#D1FAE5" stroke="#006C53" stroke-width="2"/>
+  <text x="1052" y="370" text-anchor="middle" fill="#064E3B" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Gold Star Schema</text>
+  <text x="1052" y="389" text-anchor="middle" fill="#064E3B" font-family="Consolas, monospace" font-size="10">bus_booking.gold</text>
+  <text x="1052" y="407" text-anchor="middle" fill="#064E3B" font-family="Segoe UI, Arial, sans-serif" font-size="10">Dims • Facts • OBT • 9 Aggs</text>
+
+  <line x1="242" y1="385" x2="270" y2="385" stroke="#0F4C81" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="466" y1="385" x2="494" y2="385" stroke="#0F4C81" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="690" y1="385" x2="718" y2="385" stroke="#0F4C81" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="924" y1="385" x2="952" y2="385" stroke="#006C53" stroke-width="2" marker-end="url(#arrGreen)"/>
+
+  <!-- Dagster Orchestration bar -->
+  <rect x="48" y="446" width="1102" height="46" rx="10" fill="#EDE9FE" stroke="#5B21B6" stroke-width="1.8"/>
+  <text x="599" y="474" text-anchor="middle" fill="#4C1D95" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">
+    Dagster Orchestration  •  neon_source_registry → Databricks Job Trigger → Checkpoint Check → dbt Bronze → Quarantine → Silver → Snapshots → Gold
+  </text>
+</svg>

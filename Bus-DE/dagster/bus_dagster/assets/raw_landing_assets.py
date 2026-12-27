@@ -2,9 +2,28 @@
 
 from datetime import date
 
-from dagster import AssetExecutionContext, MetadataValue, Output, asset
+from dagster import AssetExecutionContext, AssetKey, AssetSpec, MetadataValue, Output, asset
 
 from bus_dagster.resources.databricks_resource import DatabricksResource
+
+LANDING_FILE_ENTITIES: tuple[str, ...] = (
+    "cities", "stops", "operators", "routes", "buses", "trips", "trip_seats",
+    "users", "passengers", "bookings", "booking_passengers", "booking_seats",
+    "payment_transactions", "payment_attempts", "refund_requests", "refund_transactions",
+    "booking_event_history", "passenger_event_history", "seat_allocation_history",
+    "payment_event_history", "refund_event_history", "trip_event_history",
+)
+
+# Connects `raw_volume_landing_batch` -> each unique dbt `landing_files/*` source asset (FoodOrder pattern).
+landing_file_source_specs: list[AssetSpec] = [
+    AssetSpec(
+        key=AssetKey(["landing_files", entity]),
+        deps=[AssetKey(["raw_volume_landing_batch"])],
+        group_name="bus_booking_ingestion",
+        description=f"Logical Volume CSV landing folder `/Volumes/bus_booking/raw/landing_files/{entity}/*/*.csv`.",
+    )
+    for entity in LANDING_FILE_ENTITIES
+]
 
 
 @asset(
