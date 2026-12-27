@@ -1,0 +1,52 @@
+# Environments & Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Environment variables & secrets (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+.vite/
+*.local
+
+# dbt
+Bus-DE/dbt_bus/target/
+Bus-DE/dbt_bus/dbt_packages/
+Bus-DE/dbt_bus/logs/
+.user.yml
+
+# Dagster local runtime
+.dagster/
+dagster_home/
+*.sqlite
+*.db
+storage/
+
+# Generated temp artifacts / ticket caches
+artifacts/
+tmp/
+*.log
+
+# IDE / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
