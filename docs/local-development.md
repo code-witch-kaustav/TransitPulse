@@ -1,17 +1,21 @@
-# Local Development Guide (8 GB RAM Friendly)
+# Local Development Guide (Single Root `.venv`, 8 GB RAM Friendly)
 
-| Service | Port | Command |
+All Python services (`FastAPI`, `Agentic-AI`, `Bus-DE` data setup, `dbt`, and `Dagster`) share **one unified `.venv`** at the repository root (`uv sync --python 3.12 --extra dev`).
+
+| Service | Port | Command (from repository root) |
 |---|---|---|
-| FastAPI backend | `8000` | `cd FastAPI && uv run --no-sync uvicorn app.main:app --reload --port 8000` |
-| Agentic-AI (LangGraph + Groq) | `8001` | `cd Agentic-AI && uv run --no-sync uvicorn app.main:app --reload --port 8001` |
-| YatraBus Passenger UI | `5173` | `cd UI/Bus-Booking-UI && npm run dev` |
-| BusPay Merchant UI | `5174` | `cd UI/BusPay-UI && npm run dev` |
-| Dagster UI | `3000` | `cd Bus-DE && uv run dagster dev -w dagster/workspace.yaml` |
+| FastAPI backend | `8000` | `uv run --no-sync uvicorn app.main:app --app-dir FastAPI --reload --port 8000` |
+| Agentic-AI (LangGraph + Groq) | `8001` | `uv run --no-sync uvicorn app.main:app --app-dir Agentic-AI --reload --port 8001` |
+| YatraBus Passenger UI | `5173` | `cd UI\Bus-Booking-UI && npm run dev` |
+| BusPay Merchant UI | `5174` | `cd UI\BusPay-UI && npm run dev` |
+| Dagster UI | `3000` | `cd Bus-DE && ..\.venv\Scripts\dagster.exe dev -w dagster\workspace.yaml` |
 
-## Required Manual Cloud Setup Steps
-1. **Groq API key (optional):** Set `GROQ_API_KEY` in root `.env` to switch `Agentic-AI` from graceful deterministic fallback to live Groq LLM phrasing.
-2. **Databricks Free Edition:**
-   - Run `Bus-DE/databricks/00_setup/01_create_catalog_and_schemas.ipynb` once to create `bus_booking` catalog, schemas (`raw`, `bronze`, `quarantine`, `silver`, `gold`), and `/Volumes/bus_booking/raw/landing_files/`.
-   - Create read-only Neon role `bus_jdbc_reader` and store `neon_jdbc_url`, `neon_username`, `neon_password` in Databricks secret scope `bus_booking`.
-   - Upload and run `02_extract_neon_to_volume_incremental.ipynb` (with Job Max Concurrent Runs = 1), verify a tiny `LIMIT 1` JDBC connectivity test first, then run `dbt build`.
-3. **Token rotation reminder:** Rotate the Databricks PAT shared in chat after setup is complete.
+## Why `docker-compose.yml` Exists (Optional)
+Docker is **not required** for this project. `docker-compose.yml` is provided purely as an optional lightweight wrapper for `FastAPI` and `Agentic-AI` because the master specification requested one. With Neon hosted in the cloud and Databricks Serverless running ETL, local `uv run` + `npm run dev` is recommended on 8 GB RAM machines.
+
+## Groq Models Note
+- `GROQ_MODEL` must be a **chat/generation model** (e.g., `qwen/qwen3.8-27b` or `openai/gpt-oss-20b`).
+- `GROQ_GUARD_MODEL` (`meta-llama/llama-prompt-guard-2-22m`) is a **prompt-injection classifier**, wired as a secondary guardrail layer in `Agentic-AI/app/guardrails/safety.py`.
+
+## Token Rotation Reminder
+Rotate any Databricks PAT or Groq API key pasted in chat after completing setup, and update local untracked `.env` only.

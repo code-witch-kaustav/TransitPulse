@@ -21,7 +21,8 @@ class AISettings(BaseSettings):
     ai_port: int = 8001
     fastapi_base_url: str = "http://localhost:8000"
     groq_api_key: str = ""
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "qwen/qwen3.8-27b"
+    groq_guard_model: str = "meta-llama/llama-prompt-guard-2-22m"
     ai_request_timeout_seconds: float = 20.0
     cors_origins: str = "http://localhost:5173,http://localhost:5174"
 

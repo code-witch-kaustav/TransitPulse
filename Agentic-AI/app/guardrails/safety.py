@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 
+from app.config import get_ai_settings
+
 PROMPT_INJECTION_PATTERNS = (
     r"ignore\s+(previous|all|above)\s+instructions",
     r"system\s+prompt",
@@ -80,3 +82,40 @@ def evaluate_guardrails(message: str) -> tuple[bool, str | None, str | None]:
         )
 
     return False, None, None
+
+
+def check_prompt_guard_groq(message: str) -> tuple[bool, str | None]:
+    """Optional secondary classifier using Groq `meta-llama/llama-prompt-guard-2-22m`.
+
+    Note: Prompt Guard is a classification model, NOT a conversational LLM.
+    Returns (is_injection, raw_score_label). Fails safely if key unset or unreachable.
+    """
+    settings = get_ai_settings()
+    if not settings.groq_api_key.strip() or not settings.groq_guard_model.strip():
+        return False, None
+    try:
+        import httpx
+
+        with httpx.Client(timeout=8.0) as client:
+            resp = client.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {settings.groq_api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": settings.groq_guard_model,
+                    "messages": [{"role": "user", "content": message}],
+                    "max_tokens": 16,
+                },
+            )
+            if resp.status_code != 200:
+                return False, None
+            content = str(resp.json()["choices"][0]["message"]["content"]).strip()
+            try:
+                score = float(content)
+                return score >= 0.7, content
+            except ValueError:
+                return ("injection" in content.lower() or "jailbreak" in content.lower()), content
+    except Exception:  # noqa: BLE001
+        return False, None

@@ -30,32 +30,31 @@ Bus_Project/
 └── docs/                     # Architecture, business rules, reuse map, research, contracts, status
 ```
 
-## Quick Start (Python 3.12 + `uv`, Lightweight for 8 GB RAM)
+## Quick Start (Single Root `.venv` — Python 3.12 + `uv`)
 
 ```powershell
-# 1. Configure root .env (never commit .env!)
-Copy-Item .env.example .env
+# 1. Install ONE unified Python 3.12 virtualenv at the repo root
+uv sync --python 3.12 --extra dev
+Copy-Item .env.example .env  # never commit .env
 
-# 2. Neon DDL, seed validation, idempotent load, and verification
+# 2. Neon DDL, seed validation, idempotent load, and verification (from Bus-DE/)
 cd Bus-DE
-uv sync --python 3.12
-uv run python -m data_project_setup.setup_neon
-uv run python -m data_project_setup.load_data --validate-only
-uv run python -m data_project_setup.load_data
-uv run python -m data_project_setup.verify_data
+..\.venv\Scripts\python.exe -m data_project_setup.setup_neon
+..\.venv\Scripts\python.exe -m data_project_setup.load_data --validate-only
+..\.venv\Scripts\python.exe -m data_project_setup.load_data
+..\.venv\Scripts\python.exe -m data_project_setup.verify_data
+cd ..
 
-# 3. FastAPI backend (:8000)
-cd ..\FastAPI
-uv run --no-sync uvicorn app.main:app --reload --port 8000
+# 3. FastAPI backend (:8000) & Agentic-AI assistant (:8001)
+uv run --no-sync uvicorn app.main:app --app-dir FastAPI --reload --port 8000
+uv run --no-sync uvicorn app.main:app --app-dir Agentic-AI --reload --port 8001
 
-# 4. Agentic-AI assistant (:8001 — works with graceful fallback even before setting GROQ_API_KEY)
-cd ..\Agentic-AI
-uv run --no-sync uvicorn app.main:app --reload --port 8001
-
-# 5. Passenger UI (:5173) and BusPay Merchant UI (:5174)
-cd ..\UI\Bus-Booking-UI && npm install && npm run dev
-cd ..\UI\BusPay-UI && npm install && npm run dev
+# 4. Passenger UI (:5173) and BusPay Merchant UI (:5174)
+cd UI\Bus-Booking-UI && npm install && npm run dev
+cd UI\BusPay-UI && npm install && npm run dev
 ```
+
+*(Note: `docker-compose.yml` is completely optional and not required — running locally via `uv` + `npm` is lighter and recommended for 8 GB RAM laptops.)*
 
 ## Tests & Validation
 

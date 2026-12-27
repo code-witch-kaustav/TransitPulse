@@ -9,7 +9,7 @@ from typing import Any
 from langgraph.graph import END, StateGraph
 
 from app.config import get_ai_settings
-from app.guardrails.safety import evaluate_guardrails
+from app.guardrails.safety import check_prompt_guard_groq, evaluate_guardrails
 from app.prompts.system_prompt import SYSTEM_PROMPT
 from app.state.graph_state import AssistantState
 from app.tools.fastapi_tools import ApprovedFastAPITools
@@ -73,13 +73,23 @@ def _extract_group_size(text: str) -> int:
 
 
 def _guardrail_node(state: AssistantState) -> AssistantState:
-    blocked, btype, reply = evaluate_guardrails(state.get("user_message", ""))
+    msg = state.get("user_message", "")
+    blocked, btype, reply = evaluate_guardrails(msg)
     if blocked:
         return {
             **state,
             "guardrail_blocked": True,
             "guardrail_reason": btype,
             "response_text": reply or "Out of scope for the bus booking assistant.",
+            "mode": "guardrail",
+        }
+    pg_blocked, _score = check_prompt_guard_groq(msg)
+    if pg_blocked:
+        return {
+            **state,
+            "guardrail_blocked": True,
+            "guardrail_reason": "PROMPT_GUARD_FLAGGED",
+            "response_text": "I detected a potential instruction-override attempt and cannot process this message. I can only assist with YatraBus routes, seats, bookings, tickets, BusPay status, and refund inquiries.",
             "mode": "guardrail",
         }
     return {**state, "guardrail_blocked": False, "guardrail_reason": None}
