@@ -1,0 +1,11 @@
+dbt_bus:
+  target: dev
+  outputs:
+    dev:
+      type: databricks
+      catalog: "{{ env_var('DATABRICKS_CATALOG', 'bus_booking') }}"
+      schema: "{{ env_var('DATABRICKS_RAW_SCHEMA', 'raw') }}"
+      host: "{{ env_var('DATABRICKS_HOST') | replace('https://', '') | replace('http://', '') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      threads: 1

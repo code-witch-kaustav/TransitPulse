@@ -1,0 +1,31 @@
+version: 2
+models:
+  - name: fact_bookings
+    description: Grain = 1 row per parent booking.
+    columns:
+      - name: booking_id
+        data_tests: [not_null, unique]
+      - name: booking_reference
+        data_tests: [not_null, unique]
+  - name: fact_booking_passengers
+    description: Grain = 1 row per passenger ticket (`ticket_id`).
+    columns:
+      - name: ticket_id
+        data_tests: [not_null, unique]
+  - name: fact_booking_status_history
+    description: Grain = 1 row per immutable booking status event; proves CONFIRMED -> CANCELLED -> CONFIRMED.
+    columns:
+      - name: event_id
+        data_tests: [not_null, unique]
+      - name: ingestion_seq
+        data_tests: [not_null, unique]
+  - name: fact_payments
+    description: Grain = 1 row per logical BusPay simulator transaction.
+    columns:
+      - name: payment_transaction_id
+        data_tests: [not_null, unique]
+  - name: fact_refunds
+    description: Grain = 1 row per refund request enriched with execution outcome.
+    columns:
+      - name: refund_request_id
+        data_tests: [not_null, unique]

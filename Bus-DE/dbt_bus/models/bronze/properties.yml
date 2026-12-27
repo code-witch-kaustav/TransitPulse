@@ -1,0 +1,156 @@
+version: 2
+models:
+  - name: br_cities
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `cities`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_stops
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `stops`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_operators
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `operators`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_routes
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `routes`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_buses
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `buses`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_trips
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `trips`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_trip_seats
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `trip_seats`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_users
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `users`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_passengers
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `passengers`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_bookings
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `bookings`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_booking_passengers
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `booking_passengers`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_booking_seats
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `booking_seats`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_payment_transactions
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `payment_transactions`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_payment_attempts
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `payment_attempts`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_refund_requests
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `refund_requests`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_refund_transactions
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `refund_transactions`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_booking_event_history
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `booking_event_history`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_passenger_event_history
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `passenger_event_history`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_seat_allocation_history
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `seat_allocation_history`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_payment_event_history
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `payment_event_history`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_refund_event_history
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `refund_event_history`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]
+  - name: br_trip_event_history
+    description: Physical Delta Bronze table materialized directly from Raw Volume CSVs for `trip_event_history`.
+    columns:
+      - name: source_file
+        data_tests: [not_null]
+      - name: ingested_at
+        data_tests: [not_null]

@@ -1,0 +1,8 @@
+dagster>=1.13,<1.14
+dagster-webserver>=1.13,<1.14
+dagster-dg-cli>=1.13,<1.14
+dagster-dbt>=0.29,<0.30
+dbt-core>=1.11.2,<2
+dbt-databricks>=1.13,<2
+databricks-sdk>=0.72.0
+python-dotenv>=1.0,<2

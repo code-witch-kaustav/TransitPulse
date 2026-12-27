@@ -1,0 +1,40 @@
+version: 2
+models:
+  - name: stg_bookings
+    description: Conformed current-state bookings (latest row per booking_id).
+    columns:
+      - name: booking_id
+        data_tests: [not_null, unique]
+      - name: booking_reference
+        data_tests: [not_null, unique]
+      - name: booking_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['PENDING_PAYMENT','CONFIRMED','PARTIALLY_CANCELLED','CANCELLED','EXPIRED','FAILED']
+  - name: stg_booking_passengers
+    description: Conformed passenger tickets (1 row per booking_passenger_id / Ticket ID).
+    columns:
+      - name: booking_passenger_id
+        data_tests: [not_null, unique]
+      - name: ticket_id
+        data_tests: [not_null, unique]
+  - name: stg_booking_event_history
+    description: Immutable append-only booking status transitions ordered by commit-safe ingestion_seq.
+    columns:
+      - name: event_id
+        data_tests: [not_null, unique]
+      - name: ingestion_seq
+        data_tests: [not_null, unique]
+  - name: stg_payment_transactions
+    description: Conformed BusPay simulator payment transactions.
+    columns:
+      - name: payment_transaction_id
+        data_tests: [not_null, unique]
+      - name: payment_reference
+        data_tests: [not_null, unique]
+  - name: stg_refund_requests
+    description: Conformed passenger-level refund requests.
+    columns:
+      - name: refund_request_id
+        data_tests: [not_null, unique]

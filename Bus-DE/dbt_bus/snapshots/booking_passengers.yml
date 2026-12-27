@@ -1,0 +1,10 @@
+version: 2
+snapshots:
+  - name: snap_booking_passengers
+    relation: ref('stg_booking_passengers')
+    description: SCD Type 2 snapshot of observed passenger-ticket current-state rows.
+    config:
+      unique_key: booking_passenger_id
+      strategy: timestamp
+      updated_at: updated_at
+      target_schema: silver

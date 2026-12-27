@@ -1,0 +1,61 @@
+name: 'dbt_bus'
+version: '1.0.0'
+config-version: 2
+
+profile: 'dbt_bus'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  dbt_bus:
+    +meta:
+      dagster:
+        group: bus_booking_dbt
+
+    bronze:
+      +materialized: table
+      +file_format: delta
+      +schema: bronze
+
+    quarantine:
+      +materialized: table
+      +file_format: delta
+      +schema: quarantine
+
+    silver:
+      +materialized: incremental
+      +incremental_strategy: merge
+      +file_format: delta
+      +schema: silver
+      ephemeral:
+        +materialized: ephemeral
+
+    gold:
+      +materialized: table
+      +file_format: delta
+      +schema: gold
+      dimensions:
+        +materialized: table
+      facts:
+        +materialized: incremental
+        +incremental_strategy: merge
+      obt:
+        +materialized: table
+      aggregates:
+        +materialized: table
+
+snapshots:
+  dbt_bus:
+    +target_schema: silver
+    +meta:
+      dagster:
+        group: bus_booking_dbt

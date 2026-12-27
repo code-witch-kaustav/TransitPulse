@@ -1,0 +1,8 @@
+version: 2
+models:
+  - name: quarantine_invalid_bookings
+    description: Invalid booking records isolated from Bronze with explicit reason codes.
+  - name: quarantine_conflicting_events
+    description: Duplicate booking event IDs carrying conflicting payloads.
+  - name: quarantine_invalid_payments
+    description: Payment rows failing key, amount, or accepted-status checks.

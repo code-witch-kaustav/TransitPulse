@@ -1,0 +1,10 @@
+version: 2
+snapshots:
+  - name: snap_payment_transactions
+    relation: ref('stg_payment_transactions')
+    description: SCD Type 2 snapshot of observed payment transaction current-state rows.
+    config:
+      unique_key: payment_transaction_id
+      strategy: timestamp
+      updated_at: updated_at
+      target_schema: silver

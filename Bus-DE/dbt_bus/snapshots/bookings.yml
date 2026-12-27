@@ -1,0 +1,12 @@
+version: 2
+snapshots:
+  - name: snap_bookings
+    relation: ref('stg_bookings')
+    description: >
+      SCD Type 2 snapshot of observed booking current-state rows.
+      Complements (does NOT replace) raw/silver booking_event_history.
+    config:
+      unique_key: booking_id
+      strategy: timestamp
+      updated_at: updated_at
+      target_schema: silver

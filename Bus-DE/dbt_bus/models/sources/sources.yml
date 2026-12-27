@@ -1,0 +1,121 @@
+version: 2
+
+sources:
+  - name: landing_files
+    description: >
+      Logical metadata registry for CSV files landed in the Unity Catalog Raw Volume.
+      These entries are consumed strictly through read_volume_source() and SQL
+      `-- depends_on:` comments; they are NOT physical database tables in bus_booking.raw.
+    database: bus_booking
+    schema: raw
+    tables:
+      - name: cities
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/cities/*/*.csv
+            file_format: csv
+      - name: stops
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/stops/*/*.csv
+            file_format: csv
+      - name: operators
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/operators/*/*.csv
+            file_format: csv
+      - name: routes
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/routes/*/*.csv
+            file_format: csv
+      - name: buses
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/buses/*/*.csv
+            file_format: csv
+      - name: trips
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/trips/*/*.csv
+            file_format: csv
+      - name: trip_seats
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/trip_seats/*/*.csv
+            file_format: csv
+      - name: users
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/users/*/*.csv
+            file_format: csv
+      - name: passengers
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/passengers/*/*.csv
+            file_format: csv
+      - name: bookings
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/bookings/*/*.csv
+            file_format: csv
+      - name: booking_passengers
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/booking_passengers/*/*.csv
+            file_format: csv
+      - name: booking_seats
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/booking_seats/*/*.csv
+            file_format: csv
+      - name: payment_transactions
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/payment_transactions/*/*.csv
+            file_format: csv
+      - name: payment_attempts
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/payment_attempts/*/*.csv
+            file_format: csv
+      - name: refund_requests
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/refund_requests/*/*.csv
+            file_format: csv
+      - name: refund_transactions
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/refund_transactions/*/*.csv
+            file_format: csv
+      - name: booking_event_history
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/booking_event_history/*/*.csv
+            file_format: csv
+      - name: passenger_event_history
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/passenger_event_history/*/*.csv
+            file_format: csv
+      - name: seat_allocation_history
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/seat_allocation_history/*/*.csv
+            file_format: csv
+      - name: payment_event_history
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/payment_event_history/*/*.csv
+            file_format: csv
+      - name: refund_event_history
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/refund_event_history/*/*.csv
+            file_format: csv
+      - name: trip_event_history
+        config:
+          meta:
+            volume_path: /Volumes/bus_booking/raw/landing_files/trip_event_history/*/*.csv
+            file_format: csv
