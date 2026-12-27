@@ -44,7 +44,8 @@ def raw_volume_landing_batch(
         metadata={
             "load_date": load_date,
             "databricks_run_id": str(result.get("run_id")),
-            "result_state": str(result.get("state")),
+            "life_cycle_state": str(result.get("life_cycle_state")),
+            "result_state": str(result.get("result_state")),
             "checkpoints": MetadataValue.json(checkpoints),
         },
     )
