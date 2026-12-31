@@ -15,17 +15,13 @@
 
 ## Dagster Asset Lineage
 
-This is the live Dagster UI asset lineage captured from `bus_dagster.definitions` (`http://127.0.0.1:3000/asset-groups` — **74 materializable assets** across 3 asset groups, plus 22 `landing_files/*` logical source specs = 96 asset keys). You can also open the clean vector overview in [assets/Dagster.svg](assets/Dagster.svg) (or click **Download as SVG** inside Dagster UI to export the raw `<foreignObject>` SVG directly).
+This is the actual Dagster lineage from the project (**96/96 green**: `bus_booking_source` `1` → `bus_booking_ingestion` `23` → `bus_booking_dbt` `72`). Its original SVG uses embedded HTML (`<foreignObject>`), which GitHub may render as empty node boxes, so the full graph is shown here as a browser-rendered image with every node, check badge, and connector clearly visible. [Open the original Dagster SVG](assets/Dagster_combined.svg).
 
 <p align="center">
-  <img src="assets/Dagster_Lineage.png" alt="Live Dagster UI asset lineage graph for TransitPulse" width="100%">
+  <img src="assets/Dagster_combined.png" alt="Rendered Dagster asset lineage graph for TransitPulse" width="100%">
 </p>
 
-<p align="center">
-  <img src="assets/Dagster.svg" alt="TransitPulse Dagster end-to-end architecture lineage vector diagram" width="100%">
-</p>
-
-Dagster orchestrates `neon_source_registry → raw_volume_landing_batch` (Databricks Spark JDBC Job `469073717095438`, strictly polling `TERMINATED`/`SKIPPED`/`INTERNAL_ERROR` until `result_state == "SUCCESS"` so `dbt` never runs in parallel or on top of a failed extraction) → `landing_files/*` (22 logical Volume source specs) → `bus_bronze_assets` (`br_*` physical Delta `read_files()`) → `bus_quarantine_assets` (`quarantine_*`) / `bus_silver_assets` (`stg_*`) → `bus_snapshot_assets` (`snap_*`) → `bus_gold_assets` (`dim_*`, `fact_*`, `obt_booking_analytics`, `agg_*`).
+Dagster orchestrates `neon_source_registry → raw_volume_landing_batch` (Databricks Spark JDBC Job `469073717095438`, strictly polling `TERMINATED`/`SKIPPED`/`INTERNAL_ERROR` until `result_state == "SUCCESS"` so `dbt` never runs in parallel or on top of a failed extraction) → `landing_files/*` (22 logical Volume source specs materialized on extraction `SUCCESS`) → `bus_bronze_assets` (`br_*` physical Delta `read_files()`) → `bus_quarantine_assets` (`quarantine_*`) / `bus_silver_assets` (`stg_*`) → `bus_snapshot_assets` (`snap_*`) → `bus_gold_assets` (`dim_*`, `fact_*`, `obt_booking_analytics`, `agg_*`).
 
 An integrated multi-operator West Bengal bus reservation platform (Kolkata primary hub) featuring:
 - **YatraBus Passenger UI** (`UI/Bus-Booking-UI`) — React + TypeScript + Vite + Tailwind CSS v4 (designed with Stitch `DESIGN.md` tokens)

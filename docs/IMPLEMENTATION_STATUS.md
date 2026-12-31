@@ -41,4 +41,4 @@
   - `bus_booking.gold`: 25 physical tables (6 dims, 8 facts, 1 OBT = 3 rows, 9 aggregates + `surrogate_key_registry`, `PASS=39`).
   - **`bus_booking.gold.fact_booking_status_history`** (`BK-20261227-QCLPBF`) verified live: `NULL → PENDING_PAYMENT → CONFIRMED → PARTIALLY_CANCELLED → CANCELLED → CONFIRMED` (`ingestion_seq` 1..5, `is_reactivation_event=true` on #5).
 - **Dagster (`bus_dagster.definitions`):** 96 asset keys, 81 checks, 2 jobs, 1 schedule (`02:00 IST`, `STOPPED`). Unbroken lineage verified: `neon_source_registry → raw_volume_landing_batch → landing_files/* → bronze/br_*`.
-- **Visual Assets (`assets/`):** Native SVG `TransitPulse_Banner.svg`, `TransitPulse_Architecture.svg`, and `Dagster.svg` embedded in `README.md`.
+- **Visual Assets (`assets/`):** `TransitPulse_Banner.svg`, `TransitPulse_Architecture.svg`, `Dagster_combined.svg` (original Dagster UI export), and rendered `Dagster_combined.png` (96/96 green) embedded in `README.md`.
