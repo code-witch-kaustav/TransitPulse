@@ -1,9 +1,10 @@
 import { ArrowRight, Clock, Filter, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { JourneyDateInput } from '../components/JourneyDateInput';
 import { apiRequest } from '../services/api';
 import type { Operator, TripSummary } from '../types';
-import { formatDuration, formatINR, formatISTTime, humanBusType, tomorrowISO } from '../utils/format';
+import { formatDateDDMMYYYY, formatDuration, formatINR, formatISTTime, humanBusType, todayISO } from '../utils/format';
 
 interface SearchResp {
   source_city_id: string;
@@ -17,7 +18,7 @@ export function SearchResultsPage() {
   const [params, setParams] = useSearchParams();
   const from = params.get('from') ?? 'CTY-KOL';
   const to = params.get('to') ?? 'CTY-DIG';
-  const date = params.get('date') ?? tomorrowISO();
+  const date = params.get('date') ?? todayISO();
 
   const [trips, setTrips] = useState<TripSummary[]>([]);
   const [operators, setOperators] = useState<Operator[]>([]);
@@ -63,19 +64,19 @@ export function SearchResultsPage() {
               : `${from} → ${to}`}
           </h1>
           <p className="text-xs text-[#42474F]">
-            Journey date: <strong className="font-mono">{date}</strong> • {trips.length} bus(es) found
+            Journey date: <strong className="font-mono">{formatDateDDMMYYYY(date)}</strong> • {trips.length} bus(es) found
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <input
-            type="date"
+          <JourneyDateInput
             value={date}
-            onChange={(e) => {
+            compact
+            className="w-36"
+            onChange={(iso) => {
               const next = new URLSearchParams(params);
-              next.set('date', e.target.value);
+              next.set('date', iso);
               setParams(next);
             }}
-            className="rounded-lg border border-[#C2C7D1] px-2.5 py-1.5 text-xs font-medium"
           />
           <Link to="/" className="rounded-lg border border-[#00355F] px-3 py-1.5 text-xs font-semibold text-[#00355F] hover:bg-[#EFF4FF]">
             Modify Search

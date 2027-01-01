@@ -10,9 +10,10 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { JourneyDateInput } from '../components/JourneyDateInput';
 import { apiRequest } from '../services/api';
 import type { City, RouteItem } from '../types';
-import { formatDuration, formatINR, tomorrowISO } from '../utils/format';
+import { formatDuration, formatINR, todayISO } from '../utils/format';
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -20,7 +21,7 @@ export function HomePage() {
   const [routes, setRoutes] = useState<RouteItem[]>([]);
   const [sourceId, setSourceId] = useState('CTY-KOL');
   const [destId, setDestId] = useState('CTY-DIG');
-  const [journeyDate, setJourneyDate] = useState(tomorrowISO());
+  const [journeyDate, setJourneyDate] = useState(todayISO());
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -128,14 +129,12 @@ export function HomePage() {
 
               <div>
                 <label htmlFor="journey-date" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[#42474F]">
-                  Journey Date
+                  Journey Date (DD-MM-YYYY)
                 </label>
-                <input
+                <JourneyDateInput
                   id="journey-date"
-                  type="date"
                   value={journeyDate}
-                  onChange={(e) => setJourneyDate(e.target.value)}
-                  className="h-12 w-full rounded-xl border border-[#C2C7D1] bg-[#F8F9FF] px-3 text-sm font-medium focus:border-[#00355F] focus:outline-none"
+                  onChange={setJourneyDate}
                   required
                 />
               </div>
