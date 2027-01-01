@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 from uuid import uuid4
 
 from fastapi import FastAPI, Header
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from app.config import get_ai_settings
-from app.graphs.booking_graph import assistant_graph
+from app.graphs.booking_graph import assistant_graph, stream_assistant_events
 
 settings = get_ai_settings()
 app = FastAPI(
@@ -86,4 +88,37 @@ def chat(
         tool_result=result.get("last_tool_result"),
         pending_action=result.get("pending_action"),
         suggested_actions=result.get("suggested_actions", []),
+    )
+
+
+@app.post("/api/v1/chat/stream")
+def chat_stream(
+    body: ChatRequest,
+    authorization: str | None = Header(default=None),
+):
+    session_id = body.session_id or f"ai-{uuid4().hex[:12]}"
+    token = None
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip()
+
+    initial_state = {
+        "session_id": session_id,
+        "user_message": body.message,
+        "auth_token": token,
+        "pending_action": body.pending_action,
+        "confirm_pending_action": body.confirm_pending_action,
+    }
+
+    def event_gen():
+        for event in stream_assistant_events(initial_state):
+            yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(
+        event_gen(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
     )
