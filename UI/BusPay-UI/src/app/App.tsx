@@ -3,6 +3,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   CreditCard,
+  Eye,
+  EyeOff,
   LayoutDashboard,
   LogOut,
   RefreshCw,
@@ -30,6 +32,7 @@ export function App() {
   const [user, setUser] = useState<MerchantUser | null>(() => getUser());
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authErr, setAuthErr] = useState<string | null>(null);
 
   const [tab, setTab] = useState<Tab>('overview');
@@ -125,14 +128,25 @@ export function App() {
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-xl border border-[#C2C7D1] px-3 py-2"
             />
-            <input
-              required
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-[#C2C7D1] px-3 py-2"
-            />
+            <div className="relative">
+              <input
+                required
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-xl border border-[#C2C7D1] py-2 pl-3 pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                title={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#42474F] hover:bg-[#EFF4FF] hover:text-[#00355F]"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
             {authErr && <p className="text-xs font-semibold text-[#BA1A1A]">{authErr}</p>}
             <button type="submit" className="w-full rounded-xl bg-[#00355F] py-2.5 font-bold text-white hover:bg-[#0F4C81]">
               Sign In to BusPay
