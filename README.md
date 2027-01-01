@@ -77,8 +77,6 @@ cd UI\Bus-Booking-UI && npm install && npm run dev
 cd UI\BusPay-UI && npm install && npm run dev
 ```
 
-*(Note: `docker-compose.yml` is completely optional and not required — running locally via `uv` + `npm` is lighter and recommended for 8 GB RAM laptops.)*
-
 ## Tests & Validation
 
 ```powershell
