@@ -1,8 +1,13 @@
-import { Send, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { GripVertical, Maximize2, Minimize2, Send, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AI_BASE, getStoredToken } from '../services/api';
 import { ChatMarkdown } from './ChatMarkdown';
+
+const DRAWER_WIDTH_KEY = 'yatrabus_ai_drawer_width';
+const MIN_WIDTH = 360;
+const DEFAULT_WIDTH = 480;
+const WIDE_WIDTH = 760;
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -37,6 +42,11 @@ export function AssistantDrawer({
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [statusText, setStatusText] = useState<string | null>(null);
+  const [drawerWidth, setDrawerWidth] = useState<number>(() => {
+    const saved = Number(localStorage.getItem(DRAWER_WIDTH_KEY));
+    return Number.isFinite(saved) && saved >= MIN_WIDTH ? saved : DEFAULT_WIDTH;
+  });
+  const [isDragging, setIsDragging] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant',
@@ -54,7 +64,39 @@ export function AssistantDrawer({
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages, statusText]);
 
+  useEffect(() => {
+    if (!isDragging) return;
+    const onMove = (e: MouseEvent) => {
+      const maxWidth = Math.max(MIN_WIDTH, Math.floor(window.innerWidth * 0.92));
+      const next = Math.min(maxWidth, Math.max(MIN_WIDTH, window.innerWidth - e.clientX));
+      setDrawerWidth(next);
+    };
+    const onUp = () => {
+      setIsDragging(false);
+    };
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'col-resize';
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    return () => {
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+  }, [isDragging]);
+
+  useEffect(() => {
+    localStorage.setItem(DRAWER_WIDTH_KEY, String(drawerWidth));
+  }, [drawerWidth]);
+
   if (!open) return null;
+
+  const isExpanded = drawerWidth >= 640;
+  const toggleExpand = () => {
+    const maxWidth = Math.max(MIN_WIDTH, Math.floor(window.innerWidth * 0.92));
+    setDrawerWidth(isExpanded ? DEFAULT_WIDTH : Math.min(WIDE_WIDTH, maxWidth));
+  };
 
   const sendMessage = async (rawText: string) => {
     const trimmed = rawText.trim();
@@ -158,7 +200,36 @@ export function AssistantDrawer({
   };
 
   return (
-    <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-[#C2C7D1] bg-white shadow-2xl">
+    <div
+      style={{ width: `min(100vw, ${drawerWidth}px)` }}
+      className="fixed inset-y-0 right-0 z-50 flex flex-col border-l border-[#C2C7D1] bg-white shadow-2xl"
+    >
+      {/* Left-edge drag slider to resize the AI drawer */}
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Drag to resize AI assistant width"
+        title="Drag left/right to resize"
+        onMouseDown={(e) => {
+          e.preventDefault();
+          setIsDragging(true);
+        }}
+        onDoubleClick={toggleExpand}
+        className={`group absolute inset-y-0 -left-2 z-10 flex w-4 cursor-col-resize items-center justify-center ${
+          isDragging ? 'bg-[#006C53]/15' : 'hover:bg-[#00355F]/10'
+        }`}
+      >
+        <span
+          className={`flex h-12 w-3.5 items-center justify-center rounded-full border shadow-sm transition ${
+            isDragging
+              ? 'border-[#006C53] bg-[#006C53] text-white'
+              : 'border-[#C2C7D1] bg-white text-[#64748B] group-hover:border-[#00355F] group-hover:text-[#00355F]'
+          }`}
+        >
+          <GripVertical className="h-3.5 w-3.5" />
+        </span>
+      </div>
+
       <div className="flex items-center justify-between bg-gradient-to-r from-[#00355F] to-[#0F4C81] px-4 py-3 text-white">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15">
@@ -166,12 +237,23 @@ export function AssistantDrawer({
           </span>
           <div>
             <h2 className="font-display text-sm font-bold leading-tight">AI Bus Booking Assistant</h2>
-            <p className="text-[11px] text-[#EAF1FF]/80">Live streaming • Approved FastAPI tools only</p>
+            <p className="text-[11px] text-[#EAF1FF]/80">Live streaming • Drag left edge to resize</p>
           </div>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close AI assistant" className="rounded-lg p-1 hover:bg-white/10">
-          <X className="h-5 w-5" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={toggleExpand}
+            aria-label={isExpanded ? 'Compact width' : 'Expand width'}
+            title={isExpanded ? 'Compact width' : 'Expand width'}
+            className="rounded-lg p-1.5 hover:bg-white/10"
+          >
+            {isExpanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+          </button>
+          <button type="button" onClick={onClose} aria-label="Close AI assistant" className="rounded-lg p-1 hover:bg-white/10">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       <div className="flex items-center gap-1.5 border-b border-[#E2E8F0] bg-[#EFF4FF] px-4 py-2 text-[11px] font-medium text-[#00355F]">

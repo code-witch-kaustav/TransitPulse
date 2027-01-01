@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="YatraBus">
+  <defs>
+    <linearGradient id="ybGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00355F"/>
+      <stop offset="55%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="ybAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#ybGrad)"/>
+  <rect x="13" y="13" width="38" height="32" rx="8" fill="#FFFFFF"/>
+  <rect x="17" y="18" width="30" height="14" rx="4" fill="#0F4C81"/>
+  <rect x="17" y="18" width="13" height="14" rx="3" fill="#38BDF8" opacity="0.55"/>
+  <circle cx="22" cy="39" r="3.2" fill="#F59E0B"/>
+  <circle cx="42" cy="39" r="3.2" fill="#10B981"/>
+  <rect x="27" y="37.5" width="10" height="3" rx="1.5" fill="#CBD5E1"/>
+  <rect x="17" y="45" width="8" height="6" rx="3" fill="#0D1C2E"/>
+  <rect x="39" y="45" width="8" height="6" rx="3" fill="#0D1C2E"/>
+  <rect x="14" y="54" width="36" height="3" rx="1.5" fill="url(#ybAccent)"/>
+</svg>

@@ -44,7 +44,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
         tokens.push(
           <code
             key={k}
-            className="rounded-md bg-[#EFF4FF] px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[#00355F]"
+            className="whitespace-nowrap rounded-md bg-[#EFF4FF] px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[#00355F]"
           >
             {code}
           </code>
@@ -65,7 +65,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
       } else {
         tokens.push(
           <strong key={k} className="font-semibold text-[#0D1C2E]">
-            {boldText}
+            {renderInline(boldText, `${k}-b`)}
           </strong>
         );
       }
@@ -150,6 +150,29 @@ export function ChatMarkdown({ text, streaming = false }: { text: string; stream
       continue;
     }
 
+    // Blockquote (> ...)
+    if (trimmed.startsWith('>')) {
+      const quoteLines: string[] = [];
+      while (i < lines.length && lines[i].trim().startsWith('>')) {
+        quoteLines.push(lines[i].trim().replace(/^>\s?/, ''));
+        i++;
+      }
+      blocks.push(
+        <blockquote
+          key={`bq-${i}`}
+          className="my-2 rounded-r-lg border-l-4 border-[#006C53] bg-[#EFF4FF]/70 px-3 py-2 text-[12.5px] leading-relaxed text-[#334155]"
+        >
+          {quoteLines.map((ql, qi) => (
+            <Fragment key={qi}>
+              {qi > 0 && <br />}
+              {renderInline(ql, `bqi-${i}-${qi}`)}
+            </Fragment>
+          ))}
+        </blockquote>
+      );
+      continue;
+    }
+
     // Markdown table
     if (trimmed.includes('|') && i + 1 < lines.length && isTableDivider(lines[i + 1])) {
       const headers = splitTableRow(trimmed);
@@ -174,11 +197,22 @@ export function ChatMarkdown({ text, streaming = false }: { text: string; stream
             <tbody className="divide-y divide-[#F1F5F9]">
               {rows.map((row, ri) => (
                 <tr key={ri}>
-                  {row.map((cell, ci) => (
-                    <td key={ci} className="px-2.5 py-1.5 text-[#334155]">
-                      {renderInline(cell, `td-${i}-${ri}-${ci}`)}
-                    </td>
-                  ))}
+                  {row.map((cell, ci) => {
+                    const plainStatus = STATUS_BADGE_MAP[cell.trim()];
+                    return (
+                      <td key={ci} className="whitespace-nowrap px-2.5 py-1.5 text-[#334155]">
+                        {plainStatus ? (
+                          <span
+                            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10.5px] font-bold ${plainStatus}`}
+                          >
+                            {cell.trim()}
+                          </span>
+                        ) : (
+                          renderInline(cell, `td-${i}-${ri}-${ci}`)
+                        )}
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
@@ -240,6 +274,7 @@ export function ChatMarkdown({ text, streaming = false }: { text: string; stream
       i < lines.length &&
       lines[i].trim() !== '' &&
       !/^(#{1,3})\s+/.test(lines[i].trim()) &&
+      !/^>\s?/.test(lines[i].trim()) &&
       !/^(\s*)([-*]|\d+\.)\s+/.test(lines[i]) &&
       !/^(-{3,}|\*{3,}|_{3,})$/.test(lines[i].trim()) &&
       !(lines[i].trim().includes('|') && i + 1 < lines.length && isTableDivider(lines[i + 1]))
