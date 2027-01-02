@@ -91,14 +91,14 @@ export function TripBookingPage() {
       });
       setHold(res);
       setPassengers(
-        selectedSeats.map((s, i) => ({
+        selectedSeats.map((s) => ({
           trip_seat_id: s.trip_seat_id,
           seat_label: s.seat_label,
           fare_amount: s.fare_amount,
-          passenger_name: i === 0 ? user.full_name : '',
+          passenger_name: '',
           passenger_age: 28,
           passenger_gender: 'M',
-          contact_phone: i === 0 ? (user.phone ?? '') : '',
+          contact_phone: '',
         }))
       );
       await loadData();
