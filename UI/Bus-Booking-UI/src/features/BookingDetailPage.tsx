@@ -10,10 +10,12 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiRequest, downloadAuthenticatedFile } from '../services/api';
+import { useAuth } from '../store/AuthContext';
 import type { BookingDetail, BookingPassenger, RefundEligibility } from '../types';
 import { formatINR, formatISTDateTime } from '../utils/format';
 
 export function BookingDetailPage() {
+  const { user } = useAuth();
   const { bookingId = '' } = useParams();
   const [booking, setBooking] = useState<BookingDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -23,17 +25,30 @@ export function BookingDetailPage() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
+    if (!user) return;
     try {
       const data = await apiRequest<BookingDetail>(`/bookings/${bookingId}`);
       setBooking(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load booking.');
     }
-  }, [bookingId]);
+  }, [bookingId, user]);
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
+
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-lg px-4 py-16 text-center">
+        <h1 className="font-display text-2xl font-bold text-[#00355F]">Booking Details</h1>
+        <p className="mt-2 text-sm text-[#42474F]">Your session expired or you are signed out. Sign in to view booking <span className="font-mono font-semibold">{bookingId}</span>.</p>
+        <Link to={`/auth?next=/bookings/${encodeURIComponent(bookingId)}`} className="mt-4 inline-block rounded-xl bg-[#00355F] px-6 py-2.5 text-sm font-bold text-white">
+          Login / Sign Up
+        </Link>
+      </div>
+    );
+  }
 
   const openCancelModal = async (pax: BookingPassenger) => {
     if (!booking) return;

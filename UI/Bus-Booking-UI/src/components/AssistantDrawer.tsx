@@ -1,7 +1,7 @@
 import { GripVertical, Maximize2, Minimize2, Send, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AI_BASE, getStoredToken } from '../services/api';
+import { AI_BASE, ensureFreshAccessToken } from '../services/api';
 import { ChatMarkdown } from './ChatMarkdown';
 
 const DRAWER_WIDTH_KEY = 'yatrabus_ai_drawer_width';
@@ -113,7 +113,7 @@ export function AssistantDrawer({
     setStatusText('Thinking…');
 
     try {
-      const token = getStoredToken();
+      const token = await ensureFreshAccessToken();
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (token) headers.Authorization = `Bearer ${token}`;
 

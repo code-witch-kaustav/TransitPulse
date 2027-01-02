@@ -7,6 +7,7 @@ import type { UserSummary } from '../types';
 
 interface AuthResp {
   access_token: string;
+  refresh_token?: string;
   user: UserSummary;
 }
 
@@ -33,7 +34,7 @@ export function AuthPage() {
       const path = mode === 'login' ? '/auth/login' : '/auth/register';
       const body = mode === 'login' ? { email, password } : { email, password, full_name: fullName, phone };
       const res = await apiRequest<AuthResp>(path, { method: 'POST', body: JSON.stringify(body) });
-      loginSuccess(res.access_token, res.user);
+      loginSuccess(res.access_token, res.user, res.refresh_token);
       navigate(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.');

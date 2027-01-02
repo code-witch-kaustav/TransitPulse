@@ -19,8 +19,13 @@ import {
   clearAuth,
   formatINR,
   formatIST,
+  getRefreshToken,
+  getToken,
   getUser,
+  isJwtExpired,
   merchantFetch,
+  onMerchantAuthChanged,
+  refreshMerchantToken,
   saveAuth,
   type MerchantUser,
 } from '../services/api';
@@ -29,7 +34,19 @@ import type { MerchantMetrics, PaymentTx, RefundItem, WebhookLog } from '../type
 type Tab = 'overview' | 'transactions' | 'refunds' | 'webhooks';
 
 export function App() {
-  const [user, setUser] = useState<MerchantUser | null>(() => getUser());
+  const [user, setUser] = useState<MerchantUser | null>(() => {
+    const tok = getToken();
+    const refresh = getRefreshToken();
+    const usr = getUser();
+    if (tok && !isJwtExpired(tok)) return usr;
+    if (refresh && !isJwtExpired(refresh, 10)) return usr;
+    if (tok || usr || refresh) {
+      localStorage.removeItem('buspay_merchant_token');
+      localStorage.removeItem('buspay_merchant_refresh_token');
+      localStorage.removeItem('buspay_merchant_user');
+    }
+    return null;
+  });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -70,6 +87,18 @@ export function App() {
   }, [user, statusFilter, search]);
 
   useEffect(() => {
+    const unsubscribe = onMerchantAuthChanged(() => {
+      setUser(getUser());
+    });
+    const tok = getToken();
+    const refresh = getRefreshToken();
+    if (isJwtExpired(tok) && refresh && !isJwtExpired(refresh, 10)) {
+      void refreshMerchantToken();
+    }
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
     loadAll();
   }, [loadAll]);
 
@@ -77,7 +106,11 @@ export function App() {
     e.preventDefault();
     setAuthErr(null);
     try {
-      const res = await merchantFetch<{ access_token: string; user: MerchantUser }>('/auth/login', {
+      const res = await merchantFetch<{
+        access_token: string;
+        refresh_token?: string;
+        user: MerchantUser;
+      }>('/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       });
@@ -85,7 +118,7 @@ export function App() {
         setAuthErr('Merchant or admin account is required to access BusPay Console.');
         return;
       }
-      saveAuth(res.access_token, res.user);
+      saveAuth(res.access_token, res.user, res.refresh_token);
       setUser(res.user);
     } catch (err) {
       setAuthErr(err instanceof Error ? err.message : 'Login failed.');
