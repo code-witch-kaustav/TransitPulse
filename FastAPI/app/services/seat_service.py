@@ -81,6 +81,51 @@ def get_trip_seat_map(
     )
 
 
+def get_active_seat_hold(db: Session, user: User, trip_id: str) -> SeatHoldResponse | None:
+    """Return the authenticated user's active unexpired hold for a trip, if any."""
+    if release_expired_holds(db, trip_id=trip_id):
+        db.commit()
+
+    now = datetime.now(timezone.utc)
+    hold = db.scalar(
+        select(SeatHold)
+        .where(
+            SeatHold.trip_id == trip_id,
+            SeatHold.user_id == user.user_id,
+            SeatHold.status == "ACTIVE",
+            SeatHold.expires_at > now,
+        )
+        .order_by(SeatHold.created_at.desc())
+    )
+    if hold is None:
+        return None
+
+    seats = list(
+        db.scalars(
+            select(TripSeat)
+            .where(
+                TripSeat.trip_id == trip_id,
+                TripSeat.held_by_hold_id == hold.hold_id,
+                TripSeat.held_by_user_id == user.user_id,
+                TripSeat.seat_status == "HELD",
+            )
+            .order_by(TripSeat.deck, TripSeat.row_num, TripSeat.col_num)
+        ).all()
+    )
+    if not seats:
+        return None
+
+    return SeatHoldResponse(
+        hold_id=str(hold.hold_id),
+        trip_id=hold.trip_id,
+        seat_ids=[s.trip_seat_id for s in seats],
+        seat_labels=[s.seat_label for s in seats],
+        total_fare=sum((s.fare_amount for s in seats), Decimal("0.00")),
+        status=hold.status,
+        expires_at=hold.expires_at,
+    )
+
+
 def create_seat_hold(db: Session, user: User, body: SeatHoldRequest) -> SeatHoldResponse:
     """Atomically hold all requested seats using ordered row locks (all-or-nothing)."""
     unique_seat_ids = sorted(set(body.seat_ids))

@@ -28,6 +28,15 @@ def trip_seats(
     )
 
 
+@router.get("/seat-holds/active", response_model=SeatHoldResponse | None)
+def active_hold(
+    trip_id: str = Query(..., min_length=1),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return seat_service.get_active_seat_hold(db, user, trip_id)
+
+
 @router.post("/seat-holds", response_model=SeatHoldResponse, status_code=201)
 def hold_seats(
     body: SeatHoldRequest,

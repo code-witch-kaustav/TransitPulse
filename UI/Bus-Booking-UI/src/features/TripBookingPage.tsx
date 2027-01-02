@@ -17,6 +17,36 @@ interface PassengerFormRow {
   contact_phone: string;
 }
 
+interface HoldDraft {
+  passengers: PassengerFormRow[];
+  boardingName: string;
+  droppingName: string;
+  contactEmail: string;
+  contactPhone: string;
+}
+
+const draftKey = (holdId: string) => `yatrabus_hold_draft_${holdId}`;
+
+function loadDraft(holdId: string): HoldDraft | null {
+  try {
+    const raw = sessionStorage.getItem(draftKey(holdId));
+    return raw ? (JSON.parse(raw) as HoldDraft) : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearDraft(holdId: string): void {
+  sessionStorage.removeItem(draftKey(holdId));
+}
+
+function formatCountdown(msLeft: number): string {
+  const totalSec = Math.max(0, Math.floor(msLeft / 1000));
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+}
+
 export function TripBookingPage() {
   const { tripId = '' } = useParams();
   const navigate = useNavigate();
@@ -26,6 +56,7 @@ export function TripBookingPage() {
   const [seatMap, setSeatMap] = useState<TripSeatMap | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [hold, setHold] = useState<SeatHold | null>(null);
+  const [holdRemainingMs, setHoldRemainingMs] = useState<number>(0);
   const [passengers, setPassengers] = useState<PassengerFormRow[]>([]);
   const [boardingName, setBoardingName] = useState('');
   const [droppingName, setDroppingName] = useState('');
@@ -45,14 +76,103 @@ export function TripBookingPage() {
       setSeatMap(sm);
       setBoardingName((prev) => prev || t.boarding_points?.[0]?.name || t.source_city_name);
       setDroppingName((prev) => prev || t.dropping_points?.[0]?.name || t.destination_city_name);
+      return sm;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load trip details.');
+      return null;
     }
   }, [tripId]);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    let cancelled = false;
+    (async () => {
+      const sm = await loadData();
+      if (cancelled || !sm || !user) return;
+      try {
+        const active = await apiRequest<SeatHold | null>(
+          `/seat-holds/active?trip_id=${encodeURIComponent(tripId)}`
+        );
+        if (cancelled || !active) return;
+
+        const seatsById = new Map(
+          [...sm.lower_deck, ...sm.upper_deck].map((s) => [s.trip_seat_id, s])
+        );
+        const draft = loadDraft(active.hold_id);
+        setHold(active);
+        setSelectedIds(active.seat_ids);
+        setHoldRemainingMs(Math.max(0, new Date(active.expires_at).getTime() - Date.now()));
+
+        if (draft) {
+          setPassengers(draft.passengers);
+          if (draft.boardingName) setBoardingName(draft.boardingName);
+          if (draft.droppingName) setDroppingName(draft.droppingName);
+          if (draft.contactEmail) setContactEmail(draft.contactEmail);
+          setContactPhone(draft.contactPhone ?? '');
+        } else {
+          setPassengers(
+            active.seat_ids.map((id, i) => {
+              const s = seatsById.get(id);
+              return {
+                trip_seat_id: id,
+                seat_label: s?.seat_label ?? active.seat_labels[i] ?? id,
+                fare_amount: s?.fare_amount ?? '0',
+                passenger_name: '',
+                passenger_age: 28,
+                passenger_gender: 'M',
+                contact_phone: '',
+              };
+            })
+          );
+        }
+      } catch {
+        // Non-fatal: user can still view the seat map normally
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [loadData, tripId, user]);
+
+  // Persist non-sensitive form draft while holding seats so accidental refresh restores edits.
+  useEffect(() => {
+    if (!hold || passengers.length === 0) return;
+    const draft: HoldDraft = {
+      passengers,
+      boardingName,
+      droppingName,
+      contactEmail,
+      contactPhone,
+    };
+    sessionStorage.setItem(draftKey(hold.hold_id), JSON.stringify(draft));
+  }, [hold, passengers, boardingName, droppingName, contactEmail, contactPhone]);
+
+  // Live countdown timer for active hold; auto-clears and refreshes when expired.
+  useEffect(() => {
+    if (!hold) {
+      setHoldRemainingMs(0);
+      return;
+    }
+    const tick = () => {
+      const left = new Date(hold.expires_at).getTime() - Date.now();
+      if (left <= 0) {
+        clearDraft(hold.hold_id);
+        setHold(null);
+        setPassengers([]);
+        setSelectedIds([]);
+        setHoldRemainingMs(0);
+        setError('Your 10-minute seat hold expired. Please select seats again.');
+        void loadData();
+        return false;
+      }
+      setHoldRemainingMs(left);
+      return true;
+    };
+    if (!tick()) return;
+    const timer = window.setInterval(() => {
+      if (!tick()) window.clearInterval(timer);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [hold, loadData]);
 
   const allSeats = seatMap ? [...seatMap.lower_deck, ...seatMap.upper_deck] : [];
   const selectedSeats = allSeats.filter((s) => selectedIds.includes(s.trip_seat_id));
@@ -90,6 +210,7 @@ export function TripBookingPage() {
         body: JSON.stringify({ trip_id: tripId, seat_ids: selectedIds }),
       });
       setHold(res);
+      setHoldRemainingMs(Math.max(0, new Date(res.expires_at).getTime() - Date.now()));
       setPassengers(
         selectedSeats.map((s) => ({
           trip_seat_id: s.trip_seat_id,
@@ -115,8 +236,10 @@ export function TripBookingPage() {
     setBusy(true);
     try {
       await apiRequest(`/seat-holds/${hold.hold_id}`, { method: 'DELETE' });
+      clearDraft(hold.hold_id);
       setHold(null);
       setPassengers([]);
+      setSelectedIds([]);
       await loadData();
     } finally {
       setBusy(false);
@@ -147,6 +270,7 @@ export function TripBookingPage() {
           })),
         }),
       });
+      clearDraft(hold.hold_id);
       navigate(`/checkout/${bk.booking_id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create booking.');
@@ -251,11 +375,19 @@ export function TripBookingPage() {
             </>
           ) : (
             <form onSubmit={handleCreateBooking} className="space-y-3">
-              <div className="flex items-center justify-between rounded-lg border border-[#B45309]/40 bg-[#FEF3C7] px-3 py-2 text-xs font-semibold text-[#78350F]">
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-[#B45309]/40 bg-[#FEF3C7] px-3 py-2 text-xs font-semibold text-[#78350F]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Clock3 className="h-4 w-4" /> Seats held: {hold.seat_labels.join(', ')}
+                  <Clock3 className="h-4 w-4 shrink-0" />
+                  <span>
+                    Seats held: {hold.seat_labels.join(', ')}
+                    {holdRemainingMs > 0 && (
+                      <span className="ml-1.5 font-mono tabular-nums text-[#92400E]">
+                        ({formatCountdown(holdRemainingMs)})
+                      </span>
+                    )}
+                  </span>
                 </span>
-                <button type="button" onClick={handleReleaseHold} className="underline">
+                <button type="button" onClick={handleReleaseHold} className="shrink-0 underline">
                   Release
                 </button>
               </div>
